@@ -83,5 +83,101 @@ const weeks = {
   4: [["Kniebeugen","4×20"],["Push-ups","4×15"],["Dips","4×15"],["Leg Raises","4×20"],["Crunches","4×25"],["Side Leg Raises L/R","3×30"],["Russian Twists","3×35"],["Elbow Plank","2×90 Sek"]]
 };
 
-Grok finished responding
-Training Plan App wie alte Runtastic - Grok
+function showWeek() {
+  const w = document.getElementById("week").value;
+  const list = weeks[w] || weeks[1];
+  document.getElementById("targets").innerHTML = list.map(([n,t]) => `<div><strong>${n}:</strong> ${t}</div>`).join("");
+}
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+  catch(e) { return []; }
+}
+function saveData(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch(e) { alert("Speichern fehlgeschlagen: " + e.message); return false; }
+}
+
+function today() { return new Date().toISOString().slice(0,10); }
+
+function render() {
+  const data = load().slice().reverse();
+  const el = document.getElementById("history");
+  if (!data.length) { el.innerHTML = "<em>Noch keine Einträge</em>"; return; }
+  el.innerHTML = data.slice(0,50).map(e => `
+    <div class="entry">
+      <strong>${e.date||""}</strong>
+      ${e.weight?` · ${e.weight}kg`:""} ${e.waist?` · ${e.waist}cm`:""} ${e.distance?` · ${e.distance}km`:""}
+      <br>${e.squats||"–"} Kniebeuge · ${e.pushups||"–"} Push · ${e.dips||"–"} Dips · ${e.legraise||"–"} Leg
+      <br>${e.crunches||"–"} Crunch · ${e.sideleg||"–"} Side · ${e.russian||"–"} RT · ${e.plank||"–"} Plank
+      ${e.notes?`<br><small>${e.notes}</small>`:""}
+    </div>`).join("");
+}
+
+function saveEntry() {
+  const entry = {
+    date: document.getElementById("date").value,
+    weight: document.getElementById("weight").value,
+    waist: document.getElementById("waist").value,
+    distance: document.getElementById("distance").value,
+    pace: document.getElementById("pace").value,
+    squats: document.getElementById("squats").value,
+    pushups: document.getElementById("pushups").value,
+    dips: document.getElementById("dips").value,
+    legraise: document.getElementById("legraise").value,
+    crunches: document.getElementById("crunches").value,
+    sideleg: document.getElementById("sideleg").value,
+    russian: document.getElementById("russian").value,
+    plank: document.getElementById("plank").value,
+    notes: document.getElementById("notes").value
+  };
+  const data = load();
+  data.push(entry);
+  if (saveData(data)) {
+    ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes","weight","waist","distance","pace"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    render();
+    alert("Gespeichert");
+  }
+}
+
+function exportCSV() {
+  const data = load();
+  if (!data.length) { alert("Keine Daten"); return; }
+  const headers = ["date","weight","waist","distance","pace","squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes"];
+  let csv = headers.join(",") + "\n";
+  data.forEach(e => {
+    csv += headers.map(h => `"${(e[h]||"").toString().replace(/"/g,'""')}"`).join(",") + "\n";
+  });
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "training_log.csv";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+}
+
+function clearAll() {
+  if (confirm("Wirklich alle Einträge löschen?")) {
+    localStorage.removeItem(KEY);
+    render();
+    alert("Gelöscht");
+  }
+}
+
+document.getElementById("week").addEventListener("change", showWeek);
+document.getElementById("btnSave").addEventListener("click", saveEntry);
+document.getElementById("btnExport").addEventListener("click", exportCSV);
+document.getElementById("btnClear").addEventListener("click", clearAll);
+
+document.getElementById("date").value = today();
+showWeek();
+render();
+</script>
+</body>
+</html>
+
