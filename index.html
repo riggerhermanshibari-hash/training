@@ -28,7 +28,7 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.3</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.5</span></h1>
 
 <div class="card">
   <h2>Woche wählen</h2>
@@ -54,14 +54,14 @@ small { color: #666; }
     <div><label>Lauf km</label><input type="number" id="distance" step="0.1" inputmode="decimal"></div>
     <div><label>Pace</label><input type="text" id="pace" placeholder="8:00"></div>
   </div>
-  <label>Kniebeugen</label><input type="text" id="squats" placeholder="z.B. 3×15">
-  <label>Push-ups</label><input type="text" id="pushups" placeholder="z.B. 3×12">
-  <label>Dips</label><input type="text" id="dips" placeholder="z.B. 3×12">
-  <label>Leg Raises</label><input type="text" id="legraise" placeholder="z.B. 3×15">
-  <label>Crunches</label><input type="text" id="crunches" placeholder="z.B. 3×20">
-  <label>Side Leg Raise L / R</label><input type="text" id="sideleg" placeholder="z.B. 3×15 / 3×15">
-  <label>Russian Twists</label><input type="text" id="russian" placeholder="z.B. 3×20">
-  <label>Elbow Plank (Sek.)</label><input type="text" id="plank" placeholder="z.B. 3×45">
+  <label>Kniebeugen <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="z.B. 3×15">
+  <label>Push-ups <small id="last-pushups" style="color:#888;"></small></label><input type="text" id="pushups" placeholder="z.B. 3×12">
+  <label>Dips <small id="last-dips" style="color:#888;"></small></label><input type="text" id="dips" placeholder="z.B. 3×12">
+  <label>Leg Raises <small id="last-legraise" style="color:#888;"></small></label><input type="text" id="legraise" placeholder="z.B. 3×15">
+  <label>Crunches <small id="last-crunches" style="color:#888;"></small></label><input type="text" id="crunches" placeholder="z.B. 3×20">
+  <label>Side Leg Raise L / R <small id="last-sideleg" style="color:#888;"></small></label><input type="text" id="sideleg" placeholder="z.B. 3×15 / 3×15">
+  <label>Russian Twists <small id="last-russian" style="color:#888;"></small></label><input type="text" id="russian" placeholder="z.B. 3×20">
+  <label>Elbow Plank (Sek.) <small id="last-plank" style="color:#888;"></small></label><input type="text" id="plank" placeholder="z.B. 3×45">
   <label>Notizen</label><textarea id="notes" rows="2" placeholder="optional"></textarea>
   <button id="btnSave">Speichern</button>
   <button class="secondary" id="btnTimer">2 Min Pause starten</button>
@@ -89,6 +89,17 @@ function showWeek() {
   const w = document.getElementById("week").value;
   const list = weeks[w] || weeks[1];
   document.getElementById("targets").innerHTML = list.map(([n,t]) => `<div><strong>${n}:</strong> ${t}</div>`).join("");
+}
+
+function showLastResults() {
+  const data = load();
+  if (!data.length) return;
+  const last = data[data.length - 1];
+  const fields = ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank"];
+  fields.forEach(f => {
+    const el = document.getElementById("last-" + f);
+    if (el && last[f]) el.textContent = " (letzte: " + last[f] + ")";
+  });
 }
 
 function load() {
@@ -141,6 +152,7 @@ function saveEntry() {
       if (el) el.value = "";
     });
     render();
+    showLastResults();
     alert("Gespeichert");
   }
 }
@@ -178,6 +190,7 @@ document.getElementById("btnClear").addEventListener("click", clearAll);
 
 let timerInterval = null;
 document.getElementById("btnTimer").addEventListener("click", () => {
+  unlockAudio();
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
@@ -220,26 +233,26 @@ function unlockAudio() {
 }
 
 function playAlarm() {
+  unlockAudio();
   if (!audioCtx) return;
-  const duration = 10;
   const now = audioCtx.currentTime;
-  // series of short beeps over 10 seconds
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.4, now + i);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + i + 0.4);
+    osc.type = "square";
+    osc.frequency.value = 1000;
+    gain.gain.setValueAtTime(0.7, now + i * 1.2);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 1.2 + 0.4);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start(now + i);
-    osc.stop(now + i + 0.5);
+    osc.start(now + i * 1.2);
+    osc.stop(now + i * 1.2 + 0.5);
   }
 }
 
 document.getElementById("date").value = today();
 showWeek();
+showLastResults();
 render();
 </script>
 </body>
