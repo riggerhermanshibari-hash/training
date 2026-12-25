@@ -64,6 +64,8 @@ small { color: #666; }
   <label>Elbow Plank (Sek.)</label><input type="text" id="plank" placeholder="z.B. 3×45">
   <label>Notizen</label><textarea id="notes" rows="2" placeholder="optional"></textarea>
   <button id="btnSave">Speichern</button>
+  <button class="secondary" id="btnTimer">2 Min Pause starten</button>
+  <div id="timerDisplay" style="text-align:center; font-size:2rem; font-weight:bold; margin-top:12px; color:#1a73e8;"></div>
 </div>
 
 <div class="card">
@@ -174,10 +176,40 @@ document.getElementById("btnSave").addEventListener("click", saveEntry);
 document.getElementById("btnExport").addEventListener("click", exportCSV);
 document.getElementById("btnClear").addEventListener("click", clearAll);
 
+let timerInterval = null;
+document.getElementById("btnTimer").addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("timerDisplay").textContent = "";
+    document.getElementById("btnTimer").textContent = "2 Min Pause starten";
+    return;
+  }
+  let seconds = 120;
+  const display = document.getElementById("timerDisplay");
+  const btn = document.getElementById("btnTimer");
+  btn.textContent = "Pause abbrechen";
+  function tick() {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    display.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    if (seconds <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      display.textContent = "Fertig!";
+      btn.textContent = "2 Min Pause starten";
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      return;
+    }
+    seconds--;
+  }
+  tick();
+  timerInterval = setInterval(tick, 1000);
+});
+
 document.getElementById("date").value = today();
 showWeek();
 render();
 </script>
 </body>
 </html>
-
