@@ -28,7 +28,7 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.5</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.6</span></h1>
 
 <div class="card">
   <h2>Woche wählen</h2>
@@ -175,7 +175,37 @@ function exportCSV() {
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
 }
 
-function clearAll() {
+function importCSV(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const text = ev.target.result;
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) { alert("Keine Daten in der Datei"); return; }
+    const headers = lines[0].split(",").map(h => h.replace(/"/g,"").trim());
+    const data = [];
+    for (let i = 1; i < lines.length; i++) {
+      const vals = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(",");
+      const entry = {};
+      headers.forEach((h, idx) => {
+        let v = (vals[idx] || "").replace(/^"|"$/g, "").replace(/""/g, '"');
+        entry[h] = v;
+      });
+      if (entry.date) data.push(entry);
+    }
+    if (data.length) {
+      saveData(data);
+      render();
+      showLastResults();
+      alert(data.length + " Einträge importiert");
+    } else {
+      alert("Keine gültigen Einträge gefunden");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
   if (confirm("Wirklich alle Einträge löschen?")) {
     localStorage.removeItem(KEY);
     render();
@@ -186,6 +216,8 @@ function clearAll() {
 document.getElementById("week").addEventListener("change", showWeek);
 document.getElementById("btnSave").addEventListener("click", saveEntry);
 document.getElementById("btnExport").addEventListener("click", exportCSV);
+document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
+document.getElementById("fileImport").addEventListener("change", importCSV);
 document.getElementById("btnClear").addEventListener("click", clearAll);
 
 let timerInterval = null;
