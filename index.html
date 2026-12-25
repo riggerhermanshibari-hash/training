@@ -28,7 +28,7 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.6</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.7</span></h1>
 
 <div class="card">
   <h2>Woche wählen</h2>
@@ -72,6 +72,8 @@ small { color: #666; }
   <h2>Letzte Einträge</h2>
   <div class="history" id="history"></div>
   <button class="secondary" id="btnExport">Als CSV exportieren</button>
+  <button class="secondary" id="btnImport">CSV importieren</button>
+  <input type="file" id="fileImport" accept=".csv,text/csv" style="display:none">
   <button class="secondary" id="btnClear">Alles löschen</button>
 </div>
 
@@ -206,9 +208,12 @@ function importCSV(e) {
   reader.readAsText(file);
   e.target.value = "";
 }
+
+function clearAll() {
   if (confirm("Wirklich alle Einträge löschen?")) {
     localStorage.removeItem(KEY);
     render();
+    showLastResults();
     alert("Gelöscht");
   }
 }
