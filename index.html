@@ -28,7 +28,11 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v1.7</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.2</span></h1>
+
+<div class="card">
+  <h2 id="todayInfo">Heute ...</h2>
+</div>
 
 <div class="card">
   <h2>Woche wählen</h2>
@@ -39,7 +43,7 @@ small { color: #666; }
     <option value="4">Woche 10–12</option>
   </select>
   <div class="targets" id="targets"></div>
-  <div class="note">3× pro Woche. Pause 2 Minuten zwischen den Sätzen. Tempo kontrolliert.</div>
+  <div class="note">Kraft: Mo / Mi / Fr · Joggen: Di / Do / Sa. Pause 2 Minuten zwischen den Sätzen.</div>
 </div>
 
 <div class="card">
@@ -51,9 +55,22 @@ small { color: #666; }
     <div><label>Bauch cm</label><input type="number" id="waist" step="0.5" inputmode="decimal"></div>
   </div>
   <div class="row">
+    <div><label>Body Fat %</label><input type="number" id="bodyfat" step="0.1" inputmode="decimal"></div>
+    <div><label>Hydration %</label><input type="number" id="hydration" step="0.1" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label>Muscle %</label><input type="number" id="muscle" step="0.1" inputmode="decimal"></div>
+    <div><label>Bone %</label><input type="number" id="bone" step="0.1" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label>BMI</label><input type="number" id="bmi" step="0.1" inputmode="decimal"></div>
+    <div></div>
+  </div>
+  <div class="row">
     <div><label>Lauf km</label><input type="number" id="distance" step="0.1" inputmode="decimal"></div>
     <div><label>Pace</label><input type="text" id="pace" placeholder="8:00"></div>
   </div>
+  <label>Dauer (Min)</label><input type="number" id="duration" step="1" inputmode="decimal" placeholder="z.B. 35">
   <label>Kniebeugen <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="z.B. 3×15">
   <label>Push-ups <small id="last-pushups" style="color:#888;"></small></label><input type="text" id="pushups" placeholder="z.B. 3×12">
   <label>Dips <small id="last-dips" style="color:#888;"></small></label><input type="text" id="dips" placeholder="z.B. 3×12">
@@ -61,7 +78,7 @@ small { color: #666; }
   <label>Crunches <small id="last-crunches" style="color:#888;"></small></label><input type="text" id="crunches" placeholder="z.B. 3×20">
   <label>Side Leg Raise L / R <small id="last-sideleg" style="color:#888;"></small></label><input type="text" id="sideleg" placeholder="z.B. 3×15 / 3×15">
   <label>Russian Twists <small id="last-russian" style="color:#888;"></small></label><input type="text" id="russian" placeholder="z.B. 3×20">
-  <label>Elbow Plank (Sek.) <small id="last-plank" style="color:#888;"></small></label><input type="text" id="plank" placeholder="z.B. 3×45">
+  <label>Elbow Plank (Sek.) <small id="last-plank" style="color:#888;"></small></label><input type="text" id="plank" placeholder="z.B. 90sec">
   <label>Notizen</label><textarea id="notes" rows="2" placeholder="optional"></textarea>
   <button id="btnSave">Speichern</button>
   <button class="secondary" id="btnTimer">2 Min Pause starten</button>
@@ -81,11 +98,26 @@ small { color: #666; }
 const KEY = "meinTraining_v5";
 
 const weeks = {
-  1: [["Kniebeugen","3×15"],["Push-ups","3×12"],["Dips","3×12"],["Leg Raises","3×15"],["Crunches","3×20"],["Side Leg Raises L/R","3×15"],["Russian Twists","3×20"],["Elbow Plank","3×45 Sek"]],
-  2: [["Kniebeugen","3×20"],["Push-ups","3×15"],["Dips","3×15"],["Leg Raises","3×20"],["Crunches","3×25"],["Side Leg Raises L/R","3×20"],["Russian Twists","3×25"],["Elbow Plank","3×60 Sek"]],
-  3: [["Kniebeugen","4×15"],["Push-ups","4×12"],["Dips","4×12"],["Leg Raises","3×25"],["Crunches","4×20"],["Side Leg Raises L/R","3×25"],["Russian Twists","3×30"],["Elbow Plank","2×75 Sek"]],
-  4: [["Kniebeugen","4×20"],["Push-ups","4×15"],["Dips","4×15"],["Leg Raises","4×20"],["Crunches","4×25"],["Side Leg Raises L/R","3×30"],["Russian Twists","3×35"],["Elbow Plank","2×90 Sek"]]
+  1: [["Kniebeugen","3×15"],["Push-ups","3×12"],["Leg Raises","3×15"],["Dips","3×12"],["Crunches","3×20"],["Side Leg Raises L/R","3×15"],["Russian Twists","3×20"],["Elbow Plank","90sec"]],
+  2: [["Kniebeugen","3×20"],["Push-ups","3×15"],["Leg Raises","3×20"],["Dips","3×15"],["Crunches","3×25"],["Side Leg Raises L/R","3×20"],["Russian Twists","3×25"],["Elbow Plank","60sec"]],
+  3: [["Kniebeugen","4×15"],["Push-ups","4×12"],["Leg Raises","3×25"],["Dips","4×12"],["Crunches","4×20"],["Side Leg Raises L/R","3×25"],["Russian Twists","3×30"],["Elbow Plank","75sec"]],
+  4: [["Kniebeugen","4×20"],["Push-ups","4×15"],["Leg Raises","4×20"],["Dips","4×15"],["Crunches","4×25"],["Side Leg Raises L/R","3×30"],["Russian Twists","3×35"],["Elbow Plank","90sec"]]
 };
+
+function showToday() {
+  const days = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  const d = new Date();
+  const dayName = days[d.getDay()];
+  let text = "Heute ist " + dayName + ". ";
+  if (dayName === "Montag" || dayName === "Mittwoch" || dayName === "Freitag") {
+    text += "Krafttraining.";
+  } else if (dayName === "Dienstag" || dayName === "Donnerstag" || dayName === "Samstag") {
+    text += "Laufen / Wiegen.";
+  } else {
+    text += "Ruhetag.";
+  }
+  document.getElementById("todayInfo").textContent = text;
+}
 
 function showWeek() {
   const w = document.getElementById("week").value;
@@ -113,7 +145,13 @@ function saveData(data) {
   catch(e) { alert("Speichern fehlgeschlagen: " + e.message); return false; }
 }
 
-function today() { return new Date().toISOString().slice(0,10); }
+function today() {
+  // Brisbane time (Australia/Brisbane, UTC+10, no DST)
+  const now = new Date();
+  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+  const brisbane = new Date(utc + (10 * 3600000));
+  return brisbane.toISOString().slice(0,10);
+}
 
 function render() {
   const data = load().slice().reverse();
@@ -122,7 +160,7 @@ function render() {
   el.innerHTML = data.slice(0,50).map(e => `
     <div class="entry">
       <strong>${e.date||""}</strong>
-      ${e.weight?` · ${e.weight}kg`:""} ${e.waist?` · ${e.waist}cm`:""} ${e.distance?` · ${e.distance}km`:""}
+      ${e.weight?` · ${e.weight}kg`:""} ${e.waist?` · ${e.waist}cm`:""} ${e.bodyfat?` · ${e.bodyfat}%`:""} ${e.distance?` · ${e.distance}km`:""}${e.duration?` · ${e.duration}min`:""}
       <br>${e.squats||"–"} Kniebeuge · ${e.pushups||"–"} Push · ${e.dips||"–"} Dips · ${e.legraise||"–"} Leg
       <br>${e.crunches||"–"} Crunch · ${e.sideleg||"–"} Side · ${e.russian||"–"} RT · ${e.plank||"–"} Plank
       ${e.notes?`<br><small>${e.notes}</small>`:""}
@@ -136,6 +174,12 @@ function saveEntry() {
     waist: document.getElementById("waist").value,
     distance: document.getElementById("distance").value,
     pace: document.getElementById("pace").value,
+    duration: document.getElementById("duration").value,
+    bodyfat: document.getElementById("bodyfat").value,
+    hydration: document.getElementById("hydration").value,
+    muscle: document.getElementById("muscle").value,
+    bone: document.getElementById("bone").value,
+    bmi: document.getElementById("bmi").value,
     squats: document.getElementById("squats").value,
     pushups: document.getElementById("pushups").value,
     dips: document.getElementById("dips").value,
@@ -147,22 +191,32 @@ function saveEntry() {
     notes: document.getElementById("notes").value
   };
   const data = load();
-  data.push(entry);
+  const idx = data.findIndex(e => e.date === entry.date);
+  if (idx >= 0) {
+    // Merge: only overwrite fields that have a new value
+    const existing = data[idx];
+    Object.keys(entry).forEach(k => {
+      if (entry[k] && entry[k].trim() !== "") existing[k] = entry[k];
+    });
+    data[idx] = existing;
+  } else {
+    data.push(entry);
+  }
   if (saveData(data)) {
-    ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes","weight","waist","distance","pace"].forEach(id => {
+    ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes","weight","waist","distance","pace","bodyfat","hydration","muscle","bone","bmi","duration"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
     render();
     showLastResults();
-    alert("Gespeichert");
+    alert(idx >= 0 ? "Eintrag aktualisiert" : "Gespeichert");
   }
 }
 
 function exportCSV() {
   const data = load();
   if (!data.length) { alert("Keine Daten"); return; }
-  const headers = ["date","weight","waist","distance","pace","squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes"];
+  const headers = ["date","weight","waist","bodyfat","hydration","muscle","bone","bmi","distance","pace","duration","squats","pushups","dips","legraise","crunches","sideleg","russian","plank","notes"];
   let csv = headers.join(",") + "\n";
   data.forEach(e => {
     csv += headers.map(h => `"${(e[h]||"").toString().replace(/"/g,'""')}"`).join(",") + "\n";
@@ -272,22 +326,27 @@ function unlockAudio() {
 function playAlarm() {
   unlockAudio();
   if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  for (let i = 0; i < 8; i++) {
+  let count = 0;
+  function beep() {
+    if (count >= 10) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "square";
     osc.frequency.value = 1000;
-    gain.gain.setValueAtTime(0.7, now + i * 1.2);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 1.2 + 0.4);
+    gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start(now + i * 1.2);
-    osc.stop(now + i * 1.2 + 0.5);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.45);
+    count++;
+    setTimeout(beep, 1000);
   }
+  beep();
 }
 
 document.getElementById("date").value = today();
+showToday();
 showWeek();
 showLastResults();
 render();
