@@ -28,22 +28,12 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.2</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.3</span></h1>
 
 <div class="card">
   <h2 id="todayInfo">Heute ...</h2>
-</div>
-
-<div class="card">
-  <h2>Woche wählen</h2>
-  <select id="week">
-    <option value="1">Woche 1–3</option>
-    <option value="2">Woche 4–6</option>
-    <option value="3">Woche 7–9</option>
-    <option value="4">Woche 10–12</option>
-  </select>
   <div class="targets" id="targets"></div>
-  <div class="note">Kraft: Mo / Mi / Fr · Joggen: Di / Do / Sa. Pause 2 Minuten zwischen den Sätzen.</div>
+  <div class="note" id="dayNote"></div>
 </div>
 
 <div class="card">
@@ -108,15 +98,29 @@ function showToday() {
   const days = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
   const d = new Date();
   const dayName = days[d.getDay()];
-  let text = "Heute ist " + dayName + ". ";
-  if (dayName === "Montag" || dayName === "Mittwoch" || dayName === "Freitag") {
-    text += "Krafttraining.";
-  } else if (dayName === "Dienstag" || dayName === "Donnerstag" || dayName === "Samstag") {
-    text += "Laufen / Wiegen.";
+  const info = document.getElementById("todayInfo");
+  const targets = document.getElementById("targets");
+  const note = document.getElementById("dayNote");
+  info.textContent = "Heute ist " + dayName;
+
+  const strength = ["Montag","Mittwoch","Freitag"];
+  const run = ["Dienstag","Donnerstag","Samstag"];
+
+  if (strength.includes(dayName)) {
+    note.textContent = "Krafttraining. Pause 2 Minuten zwischen den Sätzen.";
+    // Show current week targets (using week 1 as base for now)
+    const list = weeks[1];
+    targets.innerHTML = list.map(([n,t]) => `<div><strong>${n}:</strong> ${t}</div>`).join("");
+    targets.style.display = "block";
+  } else if (run.includes(dayName)) {
+    note.textContent = dayName === "Samstag" ? "Laufen + Wiegen." : "Laufen.";
+    targets.innerHTML = "";
+    targets.style.display = "none";
   } else {
-    text += "Ruhetag.";
+    note.textContent = "Ruhetag.";
+    targets.innerHTML = "";
+    targets.style.display = "none";
   }
-  document.getElementById("todayInfo").textContent = text;
 }
 
 function showWeek() {
@@ -272,7 +276,6 @@ function clearAll() {
   }
 }
 
-document.getElementById("week").addEventListener("change", showWeek);
 document.getElementById("btnSave").addEventListener("click", saveEntry);
 document.getElementById("btnExport").addEventListener("click", exportCSV);
 document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
@@ -347,7 +350,6 @@ function playAlarm() {
 
 document.getElementById("date").value = today();
 showToday();
-showWeek();
 showLastResults();
 render();
 </script>
