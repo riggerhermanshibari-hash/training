@@ -28,7 +28,7 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.4</span></h1>
+<h1>Mein Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.5</span></h1>
 
 <div class="card">
   <h2 id="todayInfo">Heute ...</h2>
@@ -58,7 +58,7 @@ small { color: #666; }
   </div>
   <div class="row">
     <div><label>Lauf km</label><input type="number" id="distance" step="0.1" inputmode="decimal"></div>
-    <div><label>Pace</label><input type="text" id="pace" placeholder="8:00"></div>
+    <div><label>Pace (auto)</label><input type="text" id="pace" placeholder="wird berechnet" readonly style="background:#f0f0f0;"></div>
   </div>
   <label>Dauer (Min)</label><input type="number" id="duration" step="1" inputmode="decimal" placeholder="z.B. 35">
   <label>Kniebeugen <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="z.B. 3×15">
@@ -128,6 +128,24 @@ function showWeek() {
   const list = weeks[w] || weeks[1];
   document.getElementById("targets").innerHTML = list.map(([n,t]) => `<div><strong>${n}:</strong> ${t}</div>`).join("");
 }
+
+function calcPace() {
+  const dist = parseFloat(document.getElementById("distance").value);
+  const dur = parseFloat(document.getElementById("duration").value);
+  const paceEl = document.getElementById("pace");
+  if (dist > 0 && dur > 0) {
+    const paceMin = dur / dist;
+    const mins = Math.floor(paceMin);
+    const secs = Math.round((paceMin - mins) * 60);
+    const secStr = secs.toString().padStart(2, "0");
+    paceEl.value = mins + ":" + secStr;
+  } else {
+    paceEl.value = "";
+  }
+}
+
+document.getElementById("distance").addEventListener("input", calcPace);
+document.getElementById("duration").addEventListener("input", calcPace);
 
 function showLastResults() {
   const data = load();
