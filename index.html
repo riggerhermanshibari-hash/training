@@ -28,46 +28,53 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>My Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.9</span></h1>
+<h1>My Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.15</span></h1>
 
 <div class="card">
   <h2>Select Training Day</h2>
   <select id="daySelect">
     <option value="monday">Monday – Push + Core</option>
+    <option value="tuesday">Tuesday – Run</option>
     <option value="wednesday">Wednesday – Pull + Back</option>
+    <option value="thursday">Thursday – Run</option>
     <option value="friday">Friday – Legs + Glutes</option>
-    <option value="run">Run Day</option>
-    <option value="rest">Rest Day</option>
+    <option value="saturday">Saturday – Run + Weigh-in</option>
+    <option value="sunday">Sunday – Rest</option>
   </select>
   <div class="targets" id="targets" style="margin-top:12px;"></div>
   <div class="note" id="dayNote"></div>
 </div>
 
 <div class="card">
-  <h2>Log Workout</h2>
   <label>Date</label>
   <input type="date" id="date">
-  <div class="row">
-    <div><label>Weight kg</label><input type="number" id="weight" step="0.1" inputmode="decimal"></div>
-    <div><label>Waist cm</label><input type="number" id="waist" step="0.5" inputmode="decimal"></div>
+
+  <div id="weigh-fields" style="display:none;">
+    <div class="row">
+      <div><label>Weight kg</label><input type="number" id="weight" step="0.1" inputmode="decimal"></div>
+      <div><label>Waist cm</label><input type="number" id="waist" step="0.5" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label>Body Fat %</label><input type="number" id="bodyfat" step="0.1" inputmode="decimal"></div>
+      <div><label>Hydration %</label><input type="number" id="hydration" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label>Muscle %</label><input type="number" id="muscle" step="0.1" inputmode="decimal"></div>
+      <div><label>Bone %</label><input type="number" id="bone" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label>BMI</label><input type="number" id="bmi" step="0.1" inputmode="decimal"></div>
+      <div></div>
+    </div>
   </div>
-  <div class="row">
-    <div><label>Body Fat %</label><input type="number" id="bodyfat" step="0.1" inputmode="decimal"></div>
-    <div><label>Hydration %</label><input type="number" id="hydration" step="0.1" inputmode="decimal"></div>
+
+  <div id="run-fields">
+    <div class="row">
+      <div><label>Run km</label><input type="number" id="distance" step="0.1" inputmode="decimal"></div>
+      <div><label>Pace (auto)</label><input type="text" id="pace" placeholder="calculated" readonly style="background:#f0f0f0;"></div>
+    </div>
+    <label>Duration (min)</label><input type="number" id="duration" step="1" inputmode="decimal" placeholder="e.g. 35">
   </div>
-  <div class="row">
-    <div><label>Muscle %</label><input type="number" id="muscle" step="0.1" inputmode="decimal"></div>
-    <div><label>Bone %</label><input type="number" id="bone" step="0.1" inputmode="decimal"></div>
-  </div>
-  <div class="row">
-    <div><label>BMI</label><input type="number" id="bmi" step="0.1" inputmode="decimal"></div>
-    <div></div>
-  </div>
-  <div class="row">
-    <div><label>Run km</label><input type="number" id="distance" step="0.1" inputmode="decimal"></div>
-    <div><label>Pace (auto)</label><input type="text" id="pace" placeholder="calculated" readonly style="background:#f0f0f0;"></div>
-  </div>
-  <label>Duration (min)</label><input type="number" id="duration" step="1" inputmode="decimal" placeholder="e.g. 35">
 
   <!-- Push + Core -->
   <div id="group-push">
@@ -81,7 +88,11 @@ small { color: #666; }
 
   <!-- Pull + Back -->
   <div id="group-pull">
-    <label>Single-Arm Dumbbell Row <small id="last-rows" style="color:#888;"></small></label><input type="text" id="rows" placeholder="e.g. 3×12">
+    <label>Single-Arm Dumbbell Row <small id="last-rows" style="color:#888;"></small></label>
+    <div class="row">
+      <div><input type="text" id="rows" placeholder="e.g. 3×12"></div>
+      <div><input type="number" id="rows_weight" placeholder="kg" step="0.5" inputmode="decimal"></div>
+    </div>
     <label>Superman <small id="last-superman" style="color:#888;"></small></label><input type="text" id="superman" placeholder="e.g. 3×15">
     <label>Leg Raises <small id="last-legraise" style="color:#888;"></small></label><input type="text" id="legraise" placeholder="e.g. 3×15">
   </div>
@@ -89,7 +100,11 @@ small { color: #666; }
   <!-- Legs + Glutes -->
   <div id="group-legs">
     <label>Squats <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="e.g. 3×15">
-    <label>Single-leg RDL <small id="last-rdl" style="color:#888;"></small></label><input type="text" id="rdl" placeholder="e.g. 3×10/side">
+    <label>Single-leg RDL <small id="last-rdl" style="color:#888;"></small></label>
+    <div class="row">
+      <div><input type="text" id="rdl" placeholder="e.g. 3×10/side"></div>
+      <div><input type="number" id="rdl_weight" placeholder="kg" step="0.5" inputmode="decimal"></div>
+    </div>
     <label>Side Leg Raise L / R <small id="last-sideleg" style="color:#888;"></small></label><input type="text" id="sideleg" placeholder="e.g. 3×15 / 3×15">
     <label>Calf Raises <small id="last-calfraises" style="color:#888;"></small></label><input type="text" id="calfraises" placeholder="e.g. 3×15">
   </div>
@@ -98,6 +113,11 @@ small { color: #666; }
   <button id="btnSave">Save</button>
   <button class="secondary" id="btnTimer">Start 2 Min Rest</button>
   <div id="timerDisplay" style="text-align:center; font-size:2rem; font-weight:bold; margin-top:12px; color:#1a73e8;"></div>
+</div>
+
+<div class="card">
+  <h2>This Week</h2>
+  <div id="weekSummary" style="font-size:0.95rem; line-height:1.6;"></div>
 </div>
 
 <div class="card">
@@ -123,11 +143,20 @@ function showSelectedDay() {
   const sel = document.getElementById("daySelect").value;
   const targets = document.getElementById("targets");
   const note = document.getElementById("dayNote");
+  const weigh = document.getElementById("weigh-fields");
 
   ["group-push","group-pull","group-legs"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
+
+  if (weigh) weigh.style.display = (sel === "saturday") ? "block" : "none";
+
+  const runFields = document.getElementById("run-fields");
+  if (runFields) {
+    const isRun = (sel === "tuesday" || sel === "thursday" || sel === "saturday");
+    runFields.style.display = isRun ? "block" : "none";
+  }
 
   if (sel === "monday") {
     note.textContent = "Push + Core. Rest 2 minutes between sets.";
@@ -157,12 +186,12 @@ function showSelectedDay() {
       <div><strong>Side Leg Raise:</strong> 3×15 / 3×15</div>
       <div><strong>Calf Raises:</strong> 3×15</div>`;
     targets.style.display = "block";
-  } else if (sel === "run") {
-    note.textContent = "Run day (Tue / Thu / Sat).";
+  } else if (sel === "tuesday" || sel === "thursday" || sel === "saturday") {
+    note.textContent = sel === "saturday" ? "Run + Weigh-in." : "Run day.";
     targets.innerHTML = "";
     targets.style.display = "none";
-  } else {
-    note.textContent = "Rest day.";
+  } else if (sel === "sunday") {
+    note.textContent = "Resting day.";
     targets.innerHTML = "";
     targets.style.display = "none";
   }
@@ -234,10 +263,27 @@ function render() {
       <strong>${e.date||""}</strong>
       ${e.weight?` · ${e.weight}kg`:""} ${e.waist?` · ${e.waist}cm`:""} ${e.bodyfat?` · Fat ${e.bodyfat}%`:""} ${e.hydration?` · Hyd ${e.hydration}%`:""} ${e.muscle?` · Musc ${e.muscle}%`:""} ${e.bone?` · Bone ${e.bone}%`:""} ${e.bmi?` · BMI ${e.bmi}`:""} ${e.distance?` · ${e.distance}km`:""}${e.duration?` · ${e.duration}min`:""}${e.pace?` · ${e.pace}`:""}
       <br>${e.squats||"–"} Squats · ${e.pushups||"–"} Push · ${e.dips||"–"} Dips · ${e.pikepush||"–"} Pike
-      <br>${e.rows||"–"} Rows · ${e.superman||"–"} Super · ${e.legraise||"–"} Leg · ${e.rdl||"–"} RDL
+      <br>${e.rows||"–"} Rows${e.rows_weight?` (${e.rows_weight}kg)`:""} · ${e.superman||"–"} Super · ${e.legraise||"–"} Leg · ${e.rdl||"–"} RDL${e.rdl_weight?` (${e.rdl_weight}kg)`:""}
       <br>${e.crunches||"–"} Crunch · ${e.sideleg||"–"} Side · ${e.russian||"–"} RT · ${e.plank||"–"} Plank · ${e.calfraises||"–"} Calf
       ${e.notes?`<br><small>${e.notes}</small>`:""}
     </div>`).join("");
+
+  // Weekly summary
+  const summary = document.getElementById("weekSummary");
+  if (summary) {
+    const now = new Date();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)); // Monday
+    weekStart.setHours(0,0,0,0);
+    const weekData = data.filter(e => {
+      const d = new Date(e.date);
+      return d >= weekStart;
+    });
+    const strength = weekData.filter(e => e.squats || e.pushups || e.rows || e.rdl).length;
+    const runs = weekData.filter(e => e.distance).length;
+    const totalKm = weekData.reduce((sum, e) => sum + (parseFloat(e.distance) || 0), 0).toFixed(1);
+    summary.innerHTML = `<strong>${strength}</strong> strength sessions · <strong>${runs}</strong> runs · <strong>${totalKm} km</strong>`;
+  }
 }
 
 function saveEntry() {
@@ -263,8 +309,10 @@ function saveEntry() {
     russian: document.getElementById("russian").value,
     plank: document.getElementById("plank").value,
     rows: document.getElementById("rows").value,
+    rows_weight: document.getElementById("rows_weight").value,
     superman: document.getElementById("superman").value,
     rdl: document.getElementById("rdl").value,
+    rdl_weight: document.getElementById("rdl_weight").value,
     calfraises: document.getElementById("calfraises").value,
     notes: document.getElementById("notes").value
   };
@@ -283,7 +331,7 @@ function saveEntry() {
     data.push(entry);
   }
   if (saveData(data)) {
-    ["squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","superman","rdl","calfraises","notes","weight","waist","distance","pace","bodyfat","hydration","muscle","bone","bmi","duration"].forEach(id => {
+    ["squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","rows_weight","superman","rdl","rdl_weight","calfraises","notes","weight","waist","distance","pace","bodyfat","hydration","muscle","bone","bmi","duration"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
@@ -296,7 +344,7 @@ function saveEntry() {
 function exportCSV() {
   const data = load();
   if (!data.length) { alert("No data"); return; }
-  const headers = ["date","weight","waist","bodyfat","hydration","muscle","bone","bmi","distance","pace","duration","squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","superman","rdl","calfraises","notes"];
+  const headers = ["date","weight","waist","bodyfat","hydration","muscle","bone","bmi","distance","pace","duration","squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","rows_weight","superman","rdl","rdl_weight","calfraises","notes"];
   let csv = headers.join(",") + "\n";
   data.forEach(e => {
     csv += headers.map(h => `"${(e[h]||"").toString().replace(/"/g,'""')}"`).join(",") + "\n";
@@ -428,13 +476,10 @@ document.getElementById("date").value = today();
 
 // Pre-select based on current day
 const d = new Date();
-const dow = d.getDay(); // 0=Sun ... 1=Mon, 3=Wed, 5=Fri
+const dow = d.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
 const sel = document.getElementById("daySelect");
-if (dow === 1) sel.value = "monday";
-else if (dow === 3) sel.value = "wednesday";
-else if (dow === 5) sel.value = "friday";
-else if (dow === 2 || dow === 4 || dow === 6) sel.value = "run";
-else sel.value = "rest";
+const dayMap = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+sel.value = dayMap[dow];
 
 showSelectedDay();
 showLastResults();
