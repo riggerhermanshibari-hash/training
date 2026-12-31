@@ -28,16 +28,16 @@ small { color: #666; }
 </style>
 </head>
 <body>
-<h1>My Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.15</span></h1>
+<h1>My Training <span style="font-size:0.7rem; color:#888; font-weight:normal;">v2.16</span></h1>
 
 <div class="card">
   <h2>Select Training Day</h2>
   <select id="daySelect">
-    <option value="monday">Monday – Push + Core</option>
+    <option value="monday">Monday – Strength</option>
     <option value="tuesday">Tuesday – Run</option>
-    <option value="wednesday">Wednesday – Pull + Back</option>
+    <option value="wednesday">Wednesday – Strength</option>
     <option value="thursday">Thursday – Run</option>
-    <option value="friday">Friday – Legs + Glutes</option>
+    <option value="friday">Friday – Strength</option>
     <option value="saturday">Saturday – Run + Weigh-in</option>
     <option value="sunday">Sunday – Rest</option>
   </select>
@@ -76,37 +76,39 @@ small { color: #666; }
     <label>Duration (min)</label><input type="number" id="duration" step="1" inputmode="decimal" placeholder="e.g. 35">
   </div>
 
-  <!-- Push + Core -->
-  <div id="group-push">
-    <label>Push-ups <small id="last-pushups" style="color:#888;"></small></label><input type="text" id="pushups" placeholder="e.g. 3×12">
-    <label>Dips <small id="last-dips" style="color:#888;"></small></label><input type="text" id="dips" placeholder="e.g. 3×12">
-    <label>Pike Push-ups <small id="last-pikepush" style="color:#888;"></small></label><input type="text" id="pikepush" placeholder="e.g. 3×10">
+  <!-- Common Strength -->
+  <div id="group-strength">
     <label>Crunches <small id="last-crunches" style="color:#888;"></small></label><input type="text" id="crunches" placeholder="e.g. 3×20">
-    <label>Elbow Plank (sec) <small id="last-plank" style="color:#888;"></small></label><input type="text" id="plank" placeholder="e.g. 90sec">
+    <label>Push-ups <small id="last-pushups" style="color:#888;"></small></label><input type="text" id="pushups" placeholder="e.g. 3×12">
+    <label>Leg Raises <small id="last-legraise" style="color:#888;"></small></label><input type="text" id="legraise" placeholder="e.g. 3×15">
+    <label>Dips <small id="last-dips" style="color:#888;"></small></label><input type="text" id="dips" placeholder="e.g. 3×12">
+    <label>Side Leg Raise L / R <small id="last-sideleg" style="color:#888;"></small></label><input type="text" id="sideleg" placeholder="e.g. 3×15 / 3×15">
     <label>Russian Twists <small id="last-russian" style="color:#888;"></small></label><input type="text" id="russian" placeholder="e.g. 3×20">
-  </div>
-
-  <!-- Pull + Back -->
-  <div id="group-pull">
     <label>Single-Arm Dumbbell Row <small id="last-rows" style="color:#888;"></small></label>
     <div class="row">
       <div><input type="text" id="rows" placeholder="e.g. 3×12"></div>
       <div><input type="number" id="rows_weight" placeholder="kg" step="0.5" inputmode="decimal"></div>
     </div>
-    <label>Superman <small id="last-superman" style="color:#888;"></small></label><input type="text" id="superman" placeholder="e.g. 3×15">
-    <label>Leg Raises <small id="last-legraise" style="color:#888;"></small></label><input type="text" id="legraise" placeholder="e.g. 3×15">
+    <label>Elbow Plank (sec) <small id="last-plank" style="color:#888;"></small></label><input type="text" id="plank" placeholder="e.g. 90sec">
   </div>
 
-  <!-- Legs + Glutes -->
-  <div id="group-legs">
-    <label>Squats <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="e.g. 3×15">
+  <!-- Monday extra -->
+  <div id="group-mon">
+    <label>Calf Raises <small id="last-calfraises" style="color:#888;"></small></label><input type="text" id="calfraises" placeholder="e.g. 3×15">
+  </div>
+
+  <!-- Wednesday extra -->
+  <div id="group-wed">
     <label>Single-leg RDL <small id="last-rdl" style="color:#888;"></small></label>
     <div class="row">
       <div><input type="text" id="rdl" placeholder="e.g. 3×10/side"></div>
       <div><input type="number" id="rdl_weight" placeholder="kg" step="0.5" inputmode="decimal"></div>
     </div>
-    <label>Side Leg Raise L / R <small id="last-sideleg" style="color:#888;"></small></label><input type="text" id="sideleg" placeholder="e.g. 3×15 / 3×15">
-    <label>Calf Raises <small id="last-calfraises" style="color:#888;"></small></label><input type="text" id="calfraises" placeholder="e.g. 3×15">
+  </div>
+
+  <!-- Friday extra -->
+  <div id="group-fri">
+    <label>Squats <small id="last-squats" style="color:#888;"></small></label><input type="text" id="squats" placeholder="e.g. 3×15">
   </div>
 
   <label>Notes</label><textarea id="notes" rows="2" placeholder="optional"></textarea>
@@ -144,47 +146,46 @@ function showSelectedDay() {
   const targets = document.getElementById("targets");
   const note = document.getElementById("dayNote");
   const weigh = document.getElementById("weigh-fields");
+  const runFields = document.getElementById("run-fields");
 
-  ["group-push","group-pull","group-legs"].forEach(id => {
+  ["group-strength","group-mon","group-wed","group-fri"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
 
   if (weigh) weigh.style.display = (sel === "saturday") ? "block" : "none";
-
-  const runFields = document.getElementById("run-fields");
   if (runFields) {
     const isRun = (sel === "tuesday" || sel === "thursday" || sel === "saturday");
     runFields.style.display = isRun ? "block" : "none";
   }
 
+  const commonTargets = `
+    <div><strong>Crunches:</strong> 3×20</div>
+    <div><strong>Push-ups:</strong> 3×12</div>
+    <div><strong>Leg Raises:</strong> 3×15</div>
+    <div><strong>Dips:</strong> 3×12</div>
+    <div><strong>Side Leg Raise:</strong> 3×15 / 3×15</div>
+    <div><strong>Russian Twists:</strong> 3×20</div>
+    <div><strong>Single-Arm Dumbbell Row:</strong> 3×12</div>
+    <div><strong>Elbow Plank:</strong> 90sec</div>`;
+
   if (sel === "monday") {
-    note.textContent = "Push + Core. Rest 2 minutes between sets.";
-    document.getElementById("group-push").style.display = "block";
-    targets.innerHTML = `
-      <div><strong>Push-ups:</strong> 3×12</div>
-      <div><strong>Dips:</strong> 3×12</div>
-      <div><strong>Pike Push-ups:</strong> 3×10</div>
-      <div><strong>Crunches:</strong> 3×20</div>
-      <div><strong>Elbow Plank:</strong> 90sec</div>
-      <div><strong>Russian Twists:</strong> 3×20</div>`;
+    note.textContent = "Strength. Rest 2 minutes between sets.";
+    document.getElementById("group-strength").style.display = "block";
+    document.getElementById("group-mon").style.display = "block";
+    targets.innerHTML = commonTargets + `<div><strong>Calf Raises:</strong> 3×15</div>`;
     targets.style.display = "block";
   } else if (sel === "wednesday") {
-    note.textContent = "Pull + Back. Rest 2 minutes between sets.";
-    document.getElementById("group-pull").style.display = "block";
-    targets.innerHTML = `
-      <div><strong>Single-Arm Dumbbell Row:</strong> 3×12</div>
-      <div><strong>Superman:</strong> 3×15</div>
-      <div><strong>Leg Raises:</strong> 3×15</div>`;
+    note.textContent = "Strength. Rest 2 minutes between sets.";
+    document.getElementById("group-strength").style.display = "block";
+    document.getElementById("group-wed").style.display = "block";
+    targets.innerHTML = commonTargets + `<div><strong>Single-leg RDL:</strong> 3×10/side</div>`;
     targets.style.display = "block";
   } else if (sel === "friday") {
-    note.textContent = "Legs + Glutes. Rest 2 minutes between sets.";
-    document.getElementById("group-legs").style.display = "block";
-    targets.innerHTML = `
-      <div><strong>Squats:</strong> 3×15</div>
-      <div><strong>Single-leg RDL:</strong> 3×10/side</div>
-      <div><strong>Side Leg Raise:</strong> 3×15 / 3×15</div>
-      <div><strong>Calf Raises:</strong> 3×15</div>`;
+    note.textContent = "Strength. Rest 2 minutes between sets.";
+    document.getElementById("group-strength").style.display = "block";
+    document.getElementById("group-fri").style.display = "block";
+    targets.innerHTML = commonTargets + `<div><strong>Squats:</strong> 3×15</div>`;
     targets.style.display = "block";
   } else if (sel === "tuesday" || sel === "thursday" || sel === "saturday") {
     note.textContent = sel === "saturday" ? "Run + Weigh-in." : "Run day.";
@@ -227,7 +228,7 @@ function showLastResults() {
   const data = load();
   if (!data.length) return;
   const last = data[data.length - 1];
-  const fields = ["squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","superman","rdl","calfraises"];
+  const fields = ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank","rows","rdl","calfraises"];
   fields.forEach(f => {
     const el = document.getElementById("last-" + f);
     if (el && last[f]) el.textContent = " (last: " + last[f] + ")";
@@ -262,8 +263,8 @@ function render() {
     <div class="entry">
       <strong>${e.date||""}</strong>
       ${e.weight?` · ${e.weight}kg`:""} ${e.waist?` · ${e.waist}cm`:""} ${e.bodyfat?` · Fat ${e.bodyfat}%`:""} ${e.hydration?` · Hyd ${e.hydration}%`:""} ${e.muscle?` · Musc ${e.muscle}%`:""} ${e.bone?` · Bone ${e.bone}%`:""} ${e.bmi?` · BMI ${e.bmi}`:""} ${e.distance?` · ${e.distance}km`:""}${e.duration?` · ${e.duration}min`:""}${e.pace?` · ${e.pace}`:""}
-      <br>${e.squats||"–"} Squats · ${e.pushups||"–"} Push · ${e.dips||"–"} Dips · ${e.pikepush||"–"} Pike
-      <br>${e.rows||"–"} Rows${e.rows_weight?` (${e.rows_weight}kg)`:""} · ${e.superman||"–"} Super · ${e.legraise||"–"} Leg · ${e.rdl||"–"} RDL${e.rdl_weight?` (${e.rdl_weight}kg)`:""}
+      <br>${e.squats||"–"} Squats · ${e.pushups||"–"} Push · ${e.dips||"–"} Dips
+      <br>${e.rows||"–"} Rows${e.rows_weight?` (${e.rows_weight}kg)`:""} · ${e.legraise||"–"} Leg · ${e.rdl||"–"} RDL${e.rdl_weight?` (${e.rdl_weight}kg)`:""}
       <br>${e.crunches||"–"} Crunch · ${e.sideleg||"–"} Side · ${e.russian||"–"} RT · ${e.plank||"–"} Plank · ${e.calfraises||"–"} Calf
       ${e.notes?`<br><small>${e.notes}</small>`:""}
     </div>`).join("");
@@ -302,7 +303,6 @@ function saveEntry() {
     squats: document.getElementById("squats").value,
     pushups: document.getElementById("pushups").value,
     dips: document.getElementById("dips").value,
-    pikepush: document.getElementById("pikepush").value,
     legraise: document.getElementById("legraise").value,
     crunches: document.getElementById("crunches").value,
     sideleg: document.getElementById("sideleg").value,
@@ -310,7 +310,6 @@ function saveEntry() {
     plank: document.getElementById("plank").value,
     rows: document.getElementById("rows").value,
     rows_weight: document.getElementById("rows_weight").value,
-    superman: document.getElementById("superman").value,
     rdl: document.getElementById("rdl").value,
     rdl_weight: document.getElementById("rdl_weight").value,
     calfraises: document.getElementById("calfraises").value,
@@ -331,7 +330,7 @@ function saveEntry() {
     data.push(entry);
   }
   if (saveData(data)) {
-    ["squats","pushups","dips","pikepush","legraise","crunches","sideleg","russian","plank","rows","rows_weight","superman","rdl","rdl_weight","calfraises","notes","weight","waist","distance","pace","bodyfat","hydration","muscle","bone","bmi","duration"].forEach(id => {
+    ["squats","pushups","dips","legraise","crunches","sideleg","russian","plank","rows","rows_weight","rdl","rdl_weight","calfraises","notes","weight","waist","distance","pace","bodyfat","hydration","muscle","bone","bmi","duration"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
